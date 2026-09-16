@@ -23,6 +23,8 @@ lugolquant.process_directory(
     r"../processed/20260828 All",
 )
 
+# Copy folder to network drive
+
 source_folder = r"../processed/20260827 All"
 destination_folder = r"\\pn.vai.org\projects\burton\VARI CORE GENERATED DATA\OIC\Oocyte glycogen staining\Processed Data\2026-08-28 New Data"
 

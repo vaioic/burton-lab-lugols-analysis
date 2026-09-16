@@ -27,6 +27,7 @@ from warnings import deprecated
 
 import numpy as np
 import xarray as xr
+from scipy.stats import circmean
 from skimage import color, io, measure, segmentation
 from sklearn import metrics
 from tqdm import tqdm
@@ -303,7 +304,23 @@ def process_files(
         for label_file in img_pbar:
             img_pbar.set_description(f"Processing file: {label_file.stem}")
 
-            labels = io.imread(label_file)
+            try:
+                labels = io.imread(label_file)
+            except (FileNotFoundError, OSError) as e:
+                # Check if issue is a mac/windows path mismatch
+                if "Volumes" in label_file.parts:
+                    print("Mac path found")
+                    updated_parts = [
+                        "pn.vai.org" if part.lower() == "volumes" else part
+                        for part in label_file.parts
+                    ]
+
+                    updated_file = Path(*updated_parts)
+
+                    labels = io.imread(updated_file)
+
+                else:
+                    raise e
 
             if 1 not in labels:
                 # If no cells present, skip image
@@ -410,6 +427,7 @@ def process_files(
                 "cell_ratio_area_dark": [],
                 "mean_intensity": [],
                 "mean_hue": [],
+                "mean_hue_shifted": [],
                 "mean_saturation": [],
                 "mean_value": [],
                 "mean_lightness": [],
@@ -487,11 +505,20 @@ def process_files(
 
                 # Get the HSV values for current cell. Data is N x 3 where N is the pixel
                 hsv_values = image_hsv[cell_labels == (curr_label)]
-                mean_HSV = np.mean(hsv_values, axis=0)
 
-                cell_data["mean_hue"].append(mean_HSV[0])
-                cell_data["mean_saturation"].append(mean_HSV[1])
-                cell_data["mean_value"].append(mean_HSV[2])
+                mean_hue = circmean(hsv_values[..., 0], high=1.0, low=0.0)
+                cell_data["mean_hue"].append(mean_hue)
+
+                # Shift the center of the hue by 0.5
+                hue_shifted = np.where(
+                    hsv_values[..., 0] > 0.5,
+                    hsv_values[..., 0] - 1.0,
+                    hsv_values[..., 0],
+                )
+                cell_data["mean_hue_shifted"].append(np.mean(hue_shifted) % 1.0)
+
+                cell_data["mean_saturation"].append(np.mean(hsv_values[..., 1]))
+                cell_data["mean_value"].append(np.mean(hsv_values[..., 2]))
 
                 lab_values = image_lab[cell_labels == (curr_label)]
                 mean_LAB = np.mean(lab_values, axis=0)

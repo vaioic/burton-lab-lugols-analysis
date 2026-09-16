@@ -19,6 +19,13 @@ Note that there are two different types of images: one set shows the developing 
 in the germline. For these images, a manual marker is added during the annotation to
 indicate the first oocyte. The second set of images shows the developing embryos.
 
+### Datasets
+
+| Dataset | Description |
+| ------- | ----------- |
+| Dataset 01 | All data in the oocyte glycogen staining folder |
+| Dataset 02 | From OIC-319 |
+
 ### Prerequisites
 
 The analysis relies on both QuPath for annotation and Python for measurement and 
@@ -31,8 +38,8 @@ analysis.
 
 1. Download or clone the GitHub repository
    ```bash
-   git clone git@github.com:vaioic/OIC-262.git
-   cd OIC-262
+   git clone git@github.com:vaioic/burton-lab-lugols-analysis.git
+   cd burton-lab-lugols-analysis
    ```
 
 ### Annotating the cells in QuPath
@@ -100,7 +107,7 @@ This project uses [uv](https://docs.astral.sh/uv/) to manage virtual environment
    uv sync
    ```
 
-4. Run the analysis
+4. Run the relevant analysis script
    ```bash
    uv run analysis/20260806_Dataset02_Run01.py
    ```
