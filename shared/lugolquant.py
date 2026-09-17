@@ -94,7 +94,7 @@ def process_directory(base_input_path, base_output_path):
             # Store data in main list
             all_data.append(data)
         except Exception:
-            logger.error(f"Error processing file: {folder}, exc_info=True")
+            logger.error(f"Error processing file: {folder}", exc_info=True)
             continue
 
     # Combine all the data in an xarray dataset. This format is helpful for plotting in
@@ -427,6 +427,7 @@ def process_files(
                 "cell_ratio_area_dark": [],
                 "mean_intensity": [],
                 "mean_hue": [],
+                "mean_hue_angle_degrees": [],
                 "mean_hue_shifted": [],
                 "mean_saturation": [],
                 "mean_value": [],
@@ -509,13 +510,16 @@ def process_files(
                 mean_hue = circmean(hsv_values[..., 0], high=1.0, low=0.0)
                 cell_data["mean_hue"].append(mean_hue)
 
+                # Convert to angle in degrees
+                cell_data["mean_hue_angle_degrees"].append(mean_hue * 360)
+
                 # Shift the center of the hue by 0.5
                 hue_shifted = np.where(
                     hsv_values[..., 0] > 0.5,
                     hsv_values[..., 0] - 1.0,
                     hsv_values[..., 0],
                 )
-                cell_data["mean_hue_shifted"].append(np.mean(hue_shifted) % 1.0)
+                cell_data["mean_hue_shifted"].append(np.mean(hue_shifted))
 
                 cell_data["mean_saturation"].append(np.mean(hsv_values[..., 1]))
                 cell_data["mean_value"].append(np.mean(hsv_values[..., 2]))
@@ -567,7 +571,7 @@ def process_files(
 
                 if measure_baseline:
                     # Calculate hue difference
-                    hue_diff = calculate_hue_difference(baseline_hue, mean_HSV[0])
+                    hue_diff = calculate_hue_difference(baseline_hue, mean_hue)
 
                     cell_data["baseline_gray_intensity"].append(
                         baseline_grayscale_intensity
