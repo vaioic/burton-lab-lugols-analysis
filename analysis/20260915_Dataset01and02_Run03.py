@@ -1,5 +1,3 @@
-# 2026-08-27 Full re-run of the datasets using the new metrics and baselines
-
 from shared import lugolquant
 
 lugolquant.process_directory(

@@ -214,7 +214,6 @@ Please review the Acknowledgement and Authorship Guidelines on [VAI's Core Techn
 * Moved the quantification code into the ``shared`` folder
 * Added analysis scripts for June 2026 dataset
   ([OIC-263](https://varioic.atlassian.net/browse/OIC-263))
-* Changed the input to accept a more <!-- TODO: the original entry was cut off here. Finish this sentence. -->
 
 ### v0.2.0 (2026-06-15)
 * Merged the oocyte and embryo analysis code

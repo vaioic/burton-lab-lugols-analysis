@@ -1,6 +1,6 @@
 [project]
 name = "burton-lab-lugols-analysis"
-version = "0.3.0"
+version = "1.1.0"
 description = "Pipeline to analyze color images of Lugol-stained C. elegans"
 readme = "README.md"
 requires-python = ">=3.14"
