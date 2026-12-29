@@ -21,18 +21,28 @@ indicate the first oocyte. The second set of images shows the developing embryos
 
 ### Datasets
 
-| Dataset | Description |
-| ------- | ----------- |
-| Dataset 01 | All data in the oocyte glycogen staining folder |
-| Dataset 02 | From OIC-319 |
+| Dataset | Description | Analysis script(s) |
+| ------- | ----------- | ------------------ |
+| Dataset 01 | All data in the oocyte glycogen staining folder | ``20260827_Dataset01and02_Run02.py``, ``20260915_Dataset01and02_Run03.py`` |
+| Dataset 02 | From OIC-319 | ``20260806_Dataset02_Run01.py``, ``20260827_Dataset01and02_Run02.py``, ``20260915_Dataset01and02_Run03.py`` |
+| Dataset 03 | Lugol's stress response, 2026-11-20 (OIC-400) | ``20261201_Dataset03_run01.py`` |
+| Dataset 04 | Lugol's stress response, 2026-12-21 (OIC-413) | ``20261221_Dataset04_run01.py`` |
+
+All scripts are in the ``analysis`` folder. Each script contains the input and output
+paths for that run.
 
 ### Prerequisites
 
 The analysis relies on both QuPath for annotation and Python for measurement and 
 analysis.
 
-- [Python](https://www.python.org/downloads/) version 3.13.7 or higher
+- [Python](https://www.python.org/downloads/) version 3.14 or higher (if you use ``uv``,
+  the correct version is installed for you)
 - [QuPath](https://qupath.github.io/) version 0.6.0 or higher
+- The ``oic-toolkit`` package. This is a local dependency, and the repository expects it
+  at ``../../Toolboxes/oic-toolkit`` relative to the repository folder (see
+  ``[tool.uv.sources]`` in ``pyproject.toml``). The environment will not install if this
+  folder is missing, so clone or copy ``oic-toolkit`` to that location first.
 
 ### Download code
 
@@ -43,8 +53,6 @@ analysis.
    ```
 
 ### Annotating the cells in QuPath
-
-#### Folder structure
 
 #### Annotation methodology
 
@@ -65,13 +73,13 @@ analysis.
 8. Annotate the cells using the Brush tool. You can find this tool on the toolbar or by
    pressing (B). Make sure you leave a small gap between each cell - this is critical
    for the Python script to identify individual cells.
-9. In the Annotation tab, select the cell objects (CTRL + Click) then select **Cells**
+9. In the Annotation tab, select the cell objects (CTRL + Click) then select **Cell**
    in the class list. Click on **Set Selected** to label the cells.
-9. For the germline images, use the Circle tool (O) draw a small circle **close to the
-   M-1 oocyte**. The exact position is not very important - the Python script will label
-   the oocytes based on relative positions to this circle.
+10. For the germline images, use the Circle tool (O) to draw a small circle **close to the
+    M-1 oocyte**. The exact position is not very important - the Python script will label
+    the oocytes based on relative positions to this circle.
 11. In the Annotation tab, select the circle object (CTRL + Click) then select **Start**
-   in the class list. Click on **Set Selected**.
+    in the class list. Click on **Set Selected**.
 12. Repeat this process on all remaining images. When you are done, save and close the
     final image: **View** > **Multi-view** > **Close viewer**.
 
@@ -80,9 +88,9 @@ analysis.
 1. To export the labels, select **Automate** > **Script Editor**. 
 2. In the dialog box, select **File** > **Open**, then select the file
    ``export_masks.groovy`` in the ``qupath_script`` subfolder from this repository.
-3. Click on **Run**  **Run for project**. 
-4. Add all images , then click **Run**. This will export the labels into a folder called
-   ``export`` directory. You can visualize the masks using QuPath or Fiji.
+3. Click on **Run** > **Run for project**. 
+4. Add all images, then click **Run**. This will export the labels into a folder called
+   ``export``. You can visualize the masks using QuPath or Fiji.
 
 ### Setup and installation of the Python script
 
@@ -96,25 +104,34 @@ This project uses [uv](https://docs.astral.sh/uv/) to manage virtual environment
     
     To check if you have ``uv`` installed, open a terminal and run ``uv --version``.
 
-2. Clone the repository
+2. Clone the repository (skip this step if you already did this above)
    ```bash
    git clone git@github.com:vaioic/burton-lab-lugols-analysis.git
    cd burton-lab-lugols-analysis
    ```
 
-3. Sync the environment (this will setup the correct virtual environment and dependencies)
+3. Make sure ``oic-toolkit`` is available at ``../../Toolboxes/oic-toolkit`` (see
+   [Prerequisites](#prerequisites)).
+
+4. Sync the environment (this will setup the correct virtual environment and dependencies)
    ```bash
    uv sync
    ```
 
-4. Run the relevant analysis script
+5. Edit the input and output paths at the top of the relevant analysis script, then run it
    ```bash
-   uv run analysis/20260806_Dataset02_Run01.py
+   uv run analysis/<script name>.py
+
+   # For example
+   uv run analysis/20261221_Dataset04_run01.py
    ```
+
+   Note that relative output paths (such as ``../processed``) are resolved from the folder
+   you run the command in, not from the script's location.
 
 #### Using venv and pip
 
-1. Clone the repository
+1. Clone the repository (skip this step if you already did this above)
    ```bash
    git clone git@github.com:vaioic/burton-lab-lugols-analysis.git
    cd burton-lab-lugols-analysis
@@ -134,17 +151,23 @@ This project uses [uv](https://docs.astral.sh/uv/) to manage virtual environment
    .\venv\Scripts\Activate.ps1
    ```
 
-4. Install the repository as an editable module
+4. Install ``oic-toolkit``. pip does not read the ``[tool.uv.sources]`` setting, so this
+   needs to be installed separately first.
+   ```bash
+   python -m pip install -e ../../Toolboxes/oic-toolkit
+   ```
+
+5. Install the repository as an editable module
    ```bash
    python -m pip install -e .
    ```
 
-5. Run the analysis script
+6. Run the analysis script
    ```bash
-   python -m analysis.20260806_Dataset02_Run01
+   python -m analysis.<script name>
 
    # or
-   python analysis/20260806_Dataset02_Run01.py
+   python analysis/<script name>.py
    ```
 
 ## Issues
@@ -178,19 +201,21 @@ Please review the Acknowledgement and Authorship Guidelines on [VAI's Core Techn
 
 ## Changelog
 
-## v0.2.1 (2026-08-27)
+### v1.1.0 (2026-12-29)
+* Added analysis scripts for Dataset 03 ([OIC-400](https://varioic.atlassian.net/browse/OIC-400)) and Dataset 04 ([OIC-413](https://varioic.atlassian.net/browse/OIC-413))
+* Added the 2026-09-15 re-run of Datasets 01 and 02 (Run 03)
+* Added the full re-run of Datasets 01 and 02 using the new metrics and baselines (Run 02)
 * Added grayscale intensity
 * Added baseline/color comparison analysis
 * Updated the ``process_files`` function to export a CSV per file
 
-### v0.2.0 (2026-06-15)
-* Merged the oocyte and embryo analysis code
-  ([OIC-263](https://varioic.atlassian.net/browse/OIC-263))
-
-## v1.0.0 (2026-08-06)
+### v1.0.0 (2026-08-06)
 * Updated the code to match latest standards
 * Moved the quantification code into the ``shared`` folder
 * Added analysis scripts for June 2026 dataset
   ([OIC-263](https://varioic.atlassian.net/browse/OIC-263))
-* Changed the input to accept a more 
+* Changed the input to accept a more <!-- TODO: the original entry was cut off here. Finish this sentence. -->
 
+### v0.2.0 (2026-06-15)
+* Merged the oocyte and embryo analysis code
+  ([OIC-263](https://varioic.atlassian.net/browse/OIC-263))

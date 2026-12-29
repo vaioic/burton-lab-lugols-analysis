@@ -23,6 +23,7 @@ from oic_toolkit import display
 os.environ["OPENBLAS_NUM_THREADS"] = "24"
 
 import logging
+from contextlib import contextmanager
 from warnings import deprecated
 
 import numpy as np
@@ -32,13 +33,24 @@ from skimage import color, io, measure, segmentation
 from sklearn import metrics
 from tqdm import tqdm
 
-logging.basicConfig(
-    filename="error.log",
-    level=logging.ERROR,
-    format="%(asctime)s - %(name)s - %(message)s",
-)
-
 logger = logging.getLogger(__name__)
+logger.addHandler(logging.NullHandler())
+
+
+@contextmanager
+def _log_errors_to(folder):
+    """Log errors to <folder>/error.log for the duration of the block."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(folder / "error.log")
+    handler.setLevel(logging.ERROR)
+    handler.setFormatter(logging.Formatter("%(asctime)s - %(name)s - %(message)s"))
+    logger.addHandler(handler)
+    try:
+        yield
+    finally:
+        logger.removeHandler(handler)
+        handler.close()
 
 
 def process_directory(base_input_path, base_output_path):
@@ -74,28 +86,28 @@ def process_directory(base_input_path, base_output_path):
     all_data = []
 
     # Set up
-
-    for folder in tqdm(folder_list, desc="Overall progress"):
-        # Get the source and output folder paths relative to the base_input_path
-        source_folder_relative = (
-            folder.resolve().relative_to(full_base_input_path).parent
-        )
-        output_path = full_base_output_path / source_folder_relative
-
-        # Process the images in the folder
-        try:
-            data = process_files(
-                folder,
-                output_path,
-                save_data=True,
-                exp_label=str(source_folder_relative),
+    with _log_errors_to(full_base_output_path):
+        for folder in tqdm(folder_list, desc="Overall progress"):
+            # Get the source and output folder paths relative to the base_input_path
+            source_folder_relative = (
+                folder.resolve().relative_to(full_base_input_path).parent
             )
+            output_path = full_base_output_path / source_folder_relative
 
-            # Store data in main list
-            all_data.append(data)
-        except Exception:
-            logger.error(f"Error processing file: {folder}", exc_info=True)
-            continue
+            # Process the images in the folder
+            try:
+                data = process_files(
+                    folder,
+                    output_path,
+                    save_data=True,
+                    exp_label=str(source_folder_relative),
+                )
+
+                # Store data in main list
+                all_data.append(data)
+            except Exception:
+                logger.error(f"Error processing file: {folder}", exc_info=True)
+                continue
 
     # Combine all the data in an xarray dataset. This format is helpful for plotting in
     # Python.

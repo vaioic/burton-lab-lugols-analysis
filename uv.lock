@@ -12,20 +12,26 @@ name = "burton-lab-lugols-analysis"
 version = "0.3.0"
 source = { editable = "." }
 dependencies = [
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "oic-toolkit" },
+    { name = "pandas" },
     { name = "scikit-image" },
     { name = "scikit-learn" },
+    { name = "scipy" },
     { name = "tqdm" },
     { name = "xarray" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.1" },
     { name = "numpy", specifier = ">=2.5.1" },
     { name = "oic-toolkit", editable = "../../Toolboxes/oic-toolkit" },
+    { name = "pandas", specifier = ">=3.0.5" },
     { name = "scikit-image", specifier = ">=0.26.0" },
     { name = "scikit-learn", specifier = ">=1.9.0" },
+    { name = "scipy", specifier = ">=1.18.0" },
     { name = "tqdm", specifier = ">=4.70.0" },
     { name = "xarray", specifier = ">=2026.7.0" },
 ]

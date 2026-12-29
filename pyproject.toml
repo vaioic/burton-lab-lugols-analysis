@@ -8,10 +8,13 @@ license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 
 dependencies = [
+    "matplotlib>=3.11.1",
     "numpy>=2.5.1",
     "oic-toolkit",
+    "pandas>=3.0.5",
     "scikit-image>=0.26.0",
     "scikit-learn>=1.9.0",
+    "scipy>=1.18.0",
     "tqdm>=4.70.0",
     "xarray>=2026.7.0",
 ]
